@@ -88,9 +88,12 @@ a.call{display:inline-block;border:1px solid var(--go);background:var(--go);colo
 
 /* هوية «يلا بينا - باص» + شاشة الاختيار الأولى + الخريطة المدمجة */
 .brand{display:inline-flex;align-items:center;gap:0}
-.logo{width:34px;height:34px;border-radius:9px;object-fit:cover;margin-inline-end:8px;background:#fff;flex:none}
+.logo{width:26px;height:26px;border-radius:7px;object-fit:cover;margin-inline-end:7px;background:#fff;flex:none}
 .welcome{text-align:center;margin:12px auto 0;max-width:460px}
-.welcome .wlogo{width:108px;height:108px;border-radius:24px;object-fit:cover;box-shadow:0 6px 22px rgba(0,0,0,.16)}
+.welcome .wlogo{width:64px;height:64px;border-radius:16px;object-fit:cover;box-shadow:0 4px 14px rgba(0,0,0,.14)}
+.gate{max-width:480px;margin:28px auto;padding:22px;text-align:center}
+.gate h1{margin:0}
+.gate input{padding:13px;font-size:16px}
 .welcome h1{font-size:26px;margin:14px 0 2px}
 .welcome .slogan{color:var(--go);font-weight:700;margin:0 0 20px}
 .rolegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
