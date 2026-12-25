@@ -24,10 +24,13 @@ const R=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),go=p=>{
 const curCar=()=>{const r=R();if(APP==='admin')return r[0]==='car'?CARS.find(c=>c.id===+r[1]):null;return CARS[0]};
 const base=()=>location.href.split('#')[0].replace(/[^\/]*$/,'');
 const pLink=t=>base()+'#/car/'+t,dLink=t=>base()+'driver.html#/car/'+t;
-/* مشاركة رابط العربة على واتساب + كود QR واحد للرابط (للطباعة أو الإرسال) */
-const waHref=(c,link)=>'https://wa.me/?text='+encodeURIComponent(`${BRAND}${c?' - '+c.name:''} · ${SLOGAN}\n${link||pLink(c.token)}`);
+/* مشاركة رابط العربة على واتساب + كود QR واحد للرابط (للطباعة أو الإرسال).
+   car_view ما بيرجعش token (السّر في الرابط)، فبناخده من الرابط الحالي أو من بيانات المسؤول */
+const carToken=c=>{if(c&&c.token)return c.token;const r=R();if(r[0]==='car'&&r[1])return r[1];try{return APP==='driver'?(localStorage.getItem('lastDrv')||''):(localStorage.getItem('lastCar')||'')}catch(e){return ''}};
+const carLink=c=>{const t=carToken(c);return t?pLink(t):''};
+const waHref=(c,link)=>{const u=link||carLink(c);return 'https://wa.me/?text='+encodeURIComponent(`${BRAND}${c?' - '+c.name:''} · ${SLOGAN}${u?'\n'+u:''}`)};
 const shareCard=c=>`<div class="card"><b>📤 مشاركة رابط العربة</b><p class="mut sm" style="margin:6px 0 0">ابعته للركاب على واتساب، أو حمّل كود QR للطباعة.</p><div class="qra"><a class="wa" href="${waHref(c)}" target="_blank" rel="noopener noreferrer" data-a="wa">💬 واتساب</a><button data-a="qr">📱 كود QR</button></div></div>`;
-function showQr(c,link){const url=link||pLink(c.token);let src;
+function showQr(c,link){const url=link||carLink(c);if(!url)return toast('رابط العربة غير متاح');let src;
  try{src=window.qrDataUrl(url,6,4)}catch(e){toast('الرابط طويل جدًا');return}
  let d=$('qrdlg');if(!d){d=document.createElement('dialog');d.id='qrdlg';document.body.appendChild(d)}
  d.innerHTML=`<div class="qrbox"><h3 style="margin:0">📱 كود رابط العربة</h3><p class="mut sm" style="margin:4px 0 0">${c?'🚐 '+esc(c.name):esc(BRAND)} · امسحه بالكاميرا أو حمّله للطباعة</p><img src="${src}" alt="كود QR لرابط العربة"><p class="mut sm" dir="ltr" style="word-break:break-all;margin:0">${esc(url)}</p><div class="qra"><a class="go" style="text-decoration:none;display:inline-block" href="${src}" download="yalla-bina-qr.png">⬇️ تحميل للطباعة</a><button data-a="qrcopy">نسخ الرابط</button><button value="cancel">إغلاق</button></div></div>`;
