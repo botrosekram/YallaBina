@@ -1,6 +1,6 @@
 /* sw.js - يخلي تطبيق «يلا بينا - باص» يتثبت على الموبايل ويفتح حتى لو النت ضعيف، ويعرض التنبيهات */
-const V='yb-v28';
-const ASSETS=['./','index.html','driver.html','admin.html','style.css?v=28','core.js?v=28','passenger.js?v=28','driver.js?v=28','admin.js?v=28','config.js?v=28','icon-192.png','icon-512.png','logo.jpg'];
+const V='yb-v30';
+const ASSETS=['./','index.html','driver.html','admin.html','style.css?v=30','qr.js?v=30','core.js?v=30','passenger.js?v=30','driver.js?v=30','admin.js?v=30','config.js?v=30','icon-192.png','icon-512.png','logo.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);if(u.origin!==location.origin)return;

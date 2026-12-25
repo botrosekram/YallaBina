@@ -24,6 +24,15 @@ const R=()=>location.hash.replace(/^#\/?/,'').split('/').filter(Boolean),go=p=>{
 const curCar=()=>{const r=R();if(APP==='admin')return r[0]==='car'?CARS.find(c=>c.id===+r[1]):null;return CARS[0]};
 const base=()=>location.href.split('#')[0].replace(/[^\/]*$/,'');
 const pLink=t=>base()+'#/car/'+t,dLink=t=>base()+'driver.html#/car/'+t;
+/* مشاركة رابط العربة على واتساب + كود QR واحد للرابط (للطباعة أو الإرسال) */
+const waHref=(c,link)=>'https://wa.me/?text='+encodeURIComponent(`${BRAND}${c?' - '+c.name:''} · ${SLOGAN}\n${link||pLink(c.token)}`);
+const shareCard=c=>`<div class="card"><b>📤 مشاركة رابط العربة</b><p class="mut sm" style="margin:6px 0 0">ابعته للركاب على واتساب، أو حمّل كود QR للطباعة.</p><div class="qra"><a class="wa" href="${waHref(c)}" target="_blank" rel="noopener noreferrer" data-a="wa">💬 واتساب</a><button data-a="qr">📱 كود QR</button></div></div>`;
+function showQr(c,link){const url=link||pLink(c.token);let src;
+ try{src=window.qrDataUrl(url,6,4)}catch(e){toast('الرابط طويل جدًا');return}
+ let d=$('qrdlg');if(!d){d=document.createElement('dialog');d.id='qrdlg';document.body.appendChild(d)}
+ d.innerHTML=`<div class="qrbox"><h3 style="margin:0">📱 كود رابط العربة</h3><p class="mut sm" style="margin:4px 0 0">${c?'🚐 '+esc(c.name):esc(BRAND)} · امسحه بالكاميرا أو حمّله للطباعة</p><img src="${src}" alt="كود QR لرابط العربة"><p class="mut sm" dir="ltr" style="word-break:break-all;margin:0">${esc(url)}</p><div class="qra"><a class="go" style="text-decoration:none;display:inline-block" href="${src}" download="yalla-bina-qr.png">⬇️ تحميل للطباعة</a><button data-a="qrcopy">نسخ الرابط</button><button value="cancel">إغلاق</button></div></div>`;
+ d.onclick=e=>{if(e.target.dataset&&e.target.dataset.a==='qrcopy')copy(url,'تم نسخ الرابط');if(e.target.value==='cancel'||e.target===d)d.close()};
+ d.showModal()}
 const STL={open:'متاحة',closed:'مغلقة',going:'في رحلة',done:'منتهية'};
 const capOf=c=>c.capacity==null?Infinity:c.capacity;
 const nextStop=c=>{const conf=carB(c).slice(0,capOf(c));return P(c).find(s=>s.ord>c.cur&&conf.some(x=>x.stop_id===s.id))};
@@ -118,7 +127,7 @@ function posStart(car,quiet){if(POS.wid!=null)return;if(!navigator.geolocation){
  posWake();if(!quiet)toast('بدأت مشاركة موقعك مع الركاب الحاجزين')}
 try{document.addEventListener('visibilitychange',()=>{if(!document.hidden&&POS.on&&POS.wl===null)posWake()})}catch(e){}
 function liveCard(c){if(!LIVE||!LIVE.on||c.status!=='going')return '';const n=Object.keys(LIVE.locs||{}).length,sh=POS.on||LIVE.sharing;
- return `<div class="card"><b>📍 التتبع المباشر (تجريبي)</b><p class="mut sm" style="margin:8px 0">${sh?'✅ موقعك بيتشارك مع الركاب الحاجزين دلوقتي. سيب التطبيق مفتوح (الشاشة مش هتطفي لوحدها).':'اضغط الزرار وموقعك هيتبعت للركاب الحاجزين لحد ما الرحلة تخلص. المتصفح بيفتكر إذن الموقع، فمش هتتسأل كل مرة.'}</p>${sh?'<button data-a="posstop" style="width:100%">⏹️ إيقاف مشاركة موقعي</button>':'<button class="go" data-a="posstart" style="width:100%">📍 ابدأ مشاركة موقعي</button>'}<p class="mut sm" style="margin:8px 0 0">📍 ركاب شاركوا موقعهم: <b>${n}</b>. بيظهر زرار "موقعه" جنب اسم كل واحد في تبويب الركاب.</p></div>`}
+ return `<div class="card"><b>📍 التتبع المباشر</b><p class="mut sm" style="margin:8px 0">${sh?'✅ موقعك بيتشارك مع الركاب الحاجزين دلوقتي. سيب التطبيق مفتوح (الشاشة مش هتطفي لوحدها).':'اضغط الزرار وموقعك هيتبعت للركاب الحاجزين لحد ما الرحلة تخلص. المتصفح بيفتكر إذن الموقع، فمش هتتسأل كل مرة.'}</p>${sh?'<button data-a="posstop" style="width:100%">⏹️ إيقاف مشاركة موقعي</button>':'<button class="go" data-a="posstart" style="width:100%">📍 ابدأ مشاركة موقعي</button>'}<p class="mut sm" style="margin:8px 0 0">📍 ركاب شاركوا موقعهم: <b>${n}</b>. بيظهر زرار "موقعه" جنب اسم كل واحد في تبويب الركاب.</p></div>`}
 function abCard(c){if(!AB)return '';
  return `<div class="card"><b>⚡ حجز تلقائي عند فتح الحجز</b><p class="mut sm" style="margin:8px 0">الأسماء دي بتتحجز تلقائيًا في قائمة الحجز أول ما الحجز يفتح، بالمحطات المحفوظة عند الراكب (أو اللي تختارها)، وترتيبها بيكون ضمن أول 10. أضف اسم من "الأسماء المسجلة" بزرار ⚡ جنبه. بيتعاد كل ما العربة تتصفّر.</p>${AB.items.length?AB.items.map(i=>`<div class="row"><div class="t"><b>${esc(i.name||'؟')}</b><small>${esc(i.stop||'؟')} ← ${esc(i.drop||'؟')} - ${i.done?'✅ اتحجز':'⏳ مستني فتح الحجز'}</small></div><div class="a"><button data-a="abdel" data-i="${i.id}" aria-label="حذف">✕</button></div></div>`).join(''):'<p class="mut sm">مفيش أسماء لسه.</p>'}${role==='admin'?`<button data-a="abdrv" style="margin-top:8px;width:100%">${AB.drivers?'منع السائق من إدارة الحجز التلقائي':'السماح للسائق بإدارة الحجز التلقائي'}</button>`:''}</div>`}
 function rowsHtml(c,bs,staff){const cap=capOf(c),open=(c.status==='open'||c.status==='going')&&!c.book_closed;
@@ -271,6 +280,7 @@ async function saveCar(v,c,drv){let g=v.g;if(!drv&&g==='new'){if((v.g2||'').trim
  else if(c){const r=await rpc('staff_edit_car',{pw:PW,p_id:c.id,p_group:g?+g:null,...a},'تم حفظ التعديلات');if(r&&v.w.trim())toast('تم حفظ التعديلات وتغيير باسورد السائق')}
  else{const r=await rpc('staff_add_car',{pw:PW,p_group:g?+g:null,...a});if(r&&r.data)showCreds(r.data.token,r.data.pw||v.w.trim())}}
 const settingsSkeleton=c=>`<div class="card"><b>بيانات الرحلة</b><form id="sf">${fieldsHtml(carFields(c,APP==='driver'))}<button type="button" class="go" data-a="savecar" style="width:100%;margin-top:14px;padding:13px">حفظ التعديلات</button></form></div>
+ ${shareCard(c)}
  <div class="card danger"><b>منطقة الخطر</b><p class="mut sm">تصفير الرحلة بيمسح كل الحجوزات والملاحظات ويبدأ رحلة جديدة من الأول.</p><button class="red" data-a="reset" style="width:100%">♻️ تصفير الرحلة (رحلة جديدة)</button></div>`;
 
 /* ---- نوافذ الفورم ---- */
@@ -286,6 +296,8 @@ function passForm(x,cid){const c=curCar(),p0=P(c)[0];form(x?'تعديل بيان
 async function onAct(e){const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,i=+b.dataset.i||0,car=curCar(),cid=car?car.id:0,x=B.find(y=>y.id===i);
  const trip=act=>rpc('staff_trip',{pw:PW,p_car:cid,act,p_from:act==='next'&&car?car.cur:null});
  switch(a){
+ case 'wa':break;
+ case 'qr':if(car)showQr(car);break;
  case 'choosepass':setYbRole('passenger');render.k='';if(typeof afterAuth==='function')await afterAuth();render();if(typeof load==='function')await load();break;
  case 'choosedriver':setYbRole('driver');try{const h=location.hash.replace(/^#\/?/,'');location.href='driver.html#'+(h?'/'+h:'')}catch(e){}break;
  case 'go':go(b.dataset.p);break;

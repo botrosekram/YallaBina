@@ -97,6 +97,7 @@ function settingsHtml(){const has=typeof Notification!=='undefined',on=has&&Noti
  <div class="card"><b>👤 اسمك</b><p style="margin:8px 0">${esc(PN)}</p><button data-a="rename">تغيير الاسم</button><p class="mut sm" style="margin-bottom:0">بيتثبت بعد أول حجز أو رسالة.</p></div>
  <div class="card"><b>🔔 الإشعارات</b><p style="margin:8px 0">${!has?'المتصفح ده مش بيدعم الإشعارات.':on?'✅ شغّالة. هتوصلك إشعارات الرحلة والشات.':den?'⛔ ممنوعة. فعّلها من إعدادات المتصفح أو الموبايل للموقع.':'مش مفعّلة.'}</p>${has&&!on&&!den?'<button class="go" data-a="ntf">تفعيل الإشعارات</button>':''}</div>
  <div class="card"><b>📲 تثبيت التطبيق</b><p style="margin:8px 0">${inst?'✅ التطبيق مثبّت على موبايلك.':'ثبّت التطبيق عشان يفتح مباشرة من الشاشة الرئيسية.'}</p>${inst?'':'<button class="go" data-a="inst">تثبيت التطبيق</button>'}</div>
+ ${CARS[0]?shareCard(CARS[0]):''}
  <div class="card"><b>🔄 اختيار الدور</b><p class="mut sm">لو فتحت التطبيق بصفة غلط، ترجع لشاشة اختيار راكب / سائق.</p><button data-a="switchrole" style="width:100%">تغيير الدور</button></div>`}
 function tickBtn(){const c=CARS[0],b=$('bk');if(!c||!b||(R()[2]||'book')!=='book'||(c.status!=='open'&&c.status!=='going')||c.book_closed)return;
  const rem=c.book_at?Date.parse(c.book_at)-(Date.now()+skew):0;

@@ -110,3 +110,15 @@ a.call{display:inline-block;border:1px solid var(--go);background:var(--go);colo
 .mapnote{font-size:12.5px;color:var(--mut);margin:6px 0 0}
 .leaflet-container{font-family:inherit;direction:ltr}
 .yb-icon{font-size:24px;line-height:26px;text-align:center;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+
+/* مشاركة رابط العربة على واتساب + كود QR */
+.cb,.lk{flex-wrap:wrap}
+.cb a{padding:5px 10px;font-size:13px;flex:1;text-decoration:none;line-height:1.6}
+.qra{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.qra a,.qra button{flex:1;min-width:130px;text-align:center;display:inline-block;text-decoration:none}
+.wa{background:#25D366;border:1px solid #25D366;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer}
+.wa:hover{background:#1ebe5d}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;max-width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.qrbox{text-align:center;max-width:340px;margin:0 auto}
+.qrbox img{display:block;margin:12px auto;max-width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}
